@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniFlux | Universal Unit Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #111b2e;
+      --accent-1: #38bdf8;
+      --accent-2: #4ade80;
+      --accent-3: #a855f7;
+      --card-bg: rgba(16, 24, 40, 0.7);
+      --card-border: rgba(148, 163, 184, 0.18);
+      --text-1: #f8fafc;
+      --text-2: #cbd5f5;
+      --muted: #94a3b8;
+      --shadow-strong: 0 24px 72px rgba(15, 23, 42, 0.45);
+      --shadow-soft: 0 18px 48px rgba(15, 23, 42, 0.35);
+      --radius-lg: 32px;
+      --radius-md: 20px;
+      --radius-sm: 14px;
+      background: radial-gradient(circle at top left, #1e3a8a, transparent 55%), radial-gradient(circle at bottom right, #9333ea, transparent 45%), linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text-1);
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg-1);
+      background-image: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.15), transparent 55%), radial-gradient(circle at 80% 0%, rgba(167, 139, 250, 0.12), transparent 40%), linear-gradient(135deg, rgba(15,23,42,1), rgba(2,6,23,0.92));
+      overflow-x: hidden;
+    }
+
+    .aurora {
+      position: fixed;
+      width: 60vw;
+      height: 60vw;
+      filter: blur(120px);
+      opacity: 0.35;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    .aurora.a {
+      top: -20%;
+      left: -15%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.6), transparent 60%);
+    }
+
+    .aurora.b {
+      top: 40%;
+      right: -20%;
+      background: radial-gradient(circle, rgba(129, 140, 248, 0.55), transparent 55%);
+    }
+
+    .aurora.c {
+      bottom: -25%;
+      left: 25%;
+      background: radial-gradient(circle, rgba(74, 222, 128, 0.45), transparent 60%);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      padding: 64px 5vw 96px;
+    }
+
+    header.hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 48px;
+      align-items: stretch;
+      margin-bottom: 72px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(2.8rem, 5vw, 4.4rem);
+      line-height: 1.05;
+      margin: 0;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--text-2);
+      max-width: 640px;
+      line-height: 1.7;
+    }
+
+    .statline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat strong {
+      font-size: 1.6rem;
+      color: var(--accent-1);
+      letter-spacing: -0.02em;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .converter-shell {
+      position: relative;
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.78));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: var(--shadow-strong);
+      overflow: hidden;
+    }
+
+    .converter-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% -30%, rgba(56, 189, 248, 0.28), transparent 60%), radial-gradient(circle at 110% 80%, rgba(74, 222, 128, 0.24), transparent 50%);
+      z-index: 0;
+    }
+
+    .converter {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .converter-label {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .converter-label span {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(148, 163, 184, 0.85);
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-1);
+      font-size: 1rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 18px;
+    }
+
+    button.primary {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: var(--text-1);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    button.primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+      box-shadow: 0 18px 40px rgba(99, 102, 241, 0.35);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button.secondary {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-1);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    button.secondary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.18);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .result-board {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .result-board span {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .result-board strong {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    section {
+      margin-bottom: 80px;
+    }
+
+    section h2 {
+      margin: 0 0 24px;
+      font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+      letter-spacing: -0.03em;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .category-card {
+      padding: 26px;
+      border-radius: var(--radius-md);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .category-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .category-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 120% 20%, rgba(99, 102, 241, 0.25), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .category-card:hover::after {
+      opacity: 1;
+    }
+
+    .category-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .category-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+
+    .category-units {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .category-units span {
+      background: rgba(148, 163, 184, 0.12);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .search-panel {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .search-card {
+      padding: 28px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .search-card ul {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .search-results {
+      padding: 28px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .search-results ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .search-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .search-item:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .search-item strong {
+      font-weight: 600;
+      color: var(--text-1);
+    }
+
+    .search-item span {
+      color: var(--muted);
+    }
+
+    footer {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        padding: 48px 6vw 72px;
+      }
+
+      header.hero {
+        grid-template-columns: 1fr;
+      }
+
+      .search-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora a"></div>
+  <div class="aurora b"></div>
+  <div class="aurora c"></div>
+  <main>
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>OmniFlux Converter</h1>
+        <p>Convert anything to everything with a single, artfully crafted interface. OmniFlux fuses scientific accuracy with generative design to give you a playground of measurement systems spanning engineering, science, astronomy, data, finance, and more.</p>
+        <div class="statline">
+          <div class="stat">
+            <strong id="stat-total-units">&mdash;</strong>
+            <span>Total units</span>
+          </div>
+          <div class="stat">
+            <strong id="stat-total-conversions">&mdash;</strong>
+            <span>Direct conversion paths</span>
+          </div>
+          <div class="stat">
+            <strong id="stat-domains">&mdash;</strong>
+            <span>Measurement domains</span>
+          </div>
+        </div>
+      </div>
+      <div class="converter-shell">
+        <div class="converter">
+          <div class="converter-label">
+            <span>Domain</span>
+            <select id="category-select"></select>
+          </div>
+          <div class="converter-label">
+            <span>Input value</span>
+            <input id="input-value" type="number" step="any" value="1">
+          </div>
+          <div class="input-row">
+            <div class="converter-label">
+              <span>From unit</span>
+              <select id="from-select"></select>
+            </div>
+            <div class="converter-label">
+              <span>To unit</span>
+              <select id="to-select"></select>
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="primary" id="convert-button">Convert instantly</button>
+            <button class="secondary" id="reverse-button" disabled>Reverse result</button>
+          </div>
+          <div class="result-board">
+            <span>Result</span>
+            <strong id="result-output">&mdash;</strong>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="categories">
+      <h2>Explore rich measurement domains</h2>
+      <p class="section-intro">Each domain is carefully curated and algorithmically expanded with intelligent prefixes, historical systems, and scientific constants to unlock a depth of conversions far beyond standard tools.</p>
+      <div class="category-grid" id="category-grid"></div>
+    </section>
+
+    <section id="search">
+      <h2>Spotlight any unit in milliseconds</h2>
+      <div class="search-panel">
+        <div class="search-card">
+          <h3 style="margin:0; font-size:1.2rem; letter-spacing:-0.02em;">Intelligent search</h3>
+          <p style="margin:0; color:var(--text-2); line-height:1.6;">Type the name, symbol, or even a prefix to instantly surface the units you need. OmniFlux reconciles aliases, detects dimension matches, and shows the conversion factor back to the canonical base.</p>
+          <ul>
+            <li>Use queries like "nano", "league", or "terabyte".</li>
+            <li>Filter results automatically by the active domain.</li>
+            <li>Click any result to push it into the converter.</li>
+          </ul>
+          <input id="search-input" type="text" placeholder="Search across units, e.g. giga, pascal, furlong">
+        </div>
+        <div class="search-results">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1.05rem;">Matching units</strong>
+            <span id="search-count" style="color:var(--muted); font-size:0.9rem;">0 results</span>
+          </div>
+          <ul id="search-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="insights">
+      <h2>Conversion intelligence at a glance</h2>
+      <div class="insights-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px;">
+        <div class="category-card">
+          <strong style="font-size:1.2rem;">Built for scale</strong>
+          <p style="margin:0; color:var(--text-2); line-height:1.6;">Our dynamic expansion engine generates consistent conversion matrices on the fly, guaranteeing accuracy no matter how exotic the unit combination becomes.</p>
+        </div>
+        <div class="category-card">
+          <strong style="font-size:1.2rem;">Scientific fidelity</strong>
+          <p style="margin:0; color:var(--text-2); line-height:1.6;">Base measurements follow SI definitions to the decimal, while astrophysical and quantum constants are locked to CODATA 2018 values.</p>
+        </div>
+        <div class="category-card">
+          <strong style="font-size:1.2rem;">Design centric</strong>
+          <p style="margin:0; color:var(--text-2); line-height:1.6;">Glassmorphic surfaces, aurora gradients, and accessible color palettes keep focus on the numbers while delivering an immersive experience.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Crafted with precision and imagination &mdash; OmniFlux orchestrates conversions across disciplines without sacrificing beauty.</div>
+      <div>Tip: press <kbd style="padding:4px 8px; border-radius:6px; background:rgba(148, 163, 184, 0.15); border:1px solid rgba(148, 163, 184, 0.25); color:var(--text-1);">/</kbd> to jump straight into search.</div>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const prefixFamilies = (() => {
+        const parseSpec = entries => entries.split(',').map(entry => {
+          const [name, symbolRaw, factorRaw] = entry.split(':');
+          const symbol = symbolRaw.startsWith('\\u') ? String.fromCharCode(parseInt(symbolRaw.slice(2), 16)) : symbolRaw;
+          const factor = factorRaw.includes('^')
+            ? Math.pow(Number(factorRaw.split('^')[0]), Number(factorRaw.split('^')[1]))
+            : Number(factorRaw);
+          return { key: name, name, symbol, factor };
+        });
+        return {
+          siFull: parseSpec('quecto:q:1e-30,ronto:r:1e-27,yocto:y:1e-24,zepto:z:1e-21,atto:a:1e-18,femto:f:1e-15,pico:p:1e-12,nano:n:1e-9,micro:\\u03bc:1e-6,milli:m:1e-3,centi:c:1e-2,deci:d:1e-1,deca:da:1e1,hecto:h:1e2,kilo:k:1e3,mega:M:1e6,giga:G:1e9,tera:T:1e12,peta:P:1e15,exa:E:1e18,zetta:Z:1e21,yotta:Y:1e24,ronna:R:1e27,quetta:Q:1e30'),
+          binaryPower: parseSpec('kibi:Ki:2^10,mebi:Mi:2^20,gibi:Gi:2^30,tebi:Ti:2^40,pebi:Pi:2^50,exbi:Ei:2^60,zebi:Zi:2^70,yobi:Yi:2^80,robi:Ri:2^90,qubi:Qi:2^100')
+        };
+      })();
+      const categorySpecs = [
+        {
+          id: 'length',
+          label: 'Length & Distance',
+          chip: 'Spatial',
+          description: 'From subatomic scales to intergalactic stretches, align physical distances without friction.',
+          blueprints: `
+meter|Meter|m|1|siFull|metre|concat
+astronomical unit|Astronomical Unit|au|149597870700|siFull|au|space
+parsec|Parsec|pc|3.0856775814913673e16|siFull|pc|concat
+light-year|Light-Year|ly|9.4607304725808e15|siFull|ly|space
+nautical mile|Nautical Mile|NM|1852|siFull|nmi|space
+planck length|Planck Length|lP|1.616255e-35|siFull|planck length|space
+`
+        },
+        {
+          id: 'area',
+          label: 'Area & Surface',
+          chip: 'Geometric',
+          description: 'Survey land parcels, cross-sectional slices, and quantum scattering scales in one sweep.',
+          blueprints: `
+square meter|Square Meter|m^2|1|siFull|square metre,sqm|space
+hectare|Hectare|ha|10000|siFull|-|space
+square foot|Square Foot|ft^2|0.09290304|siFull|sq ft|space
+square mile|Square Mile|mi^2|2589988.110336|siFull|sq mi|space
+barn|Barn|b|1e-28|siFull|nuclear barn|concat
+acre|Acre|ac|4046.8564224|siFull|-|space
+`
+        },
+        {
+          id: 'volume',
+          label: 'Volume & Capacity',
+          chip: 'Fluidics',
+          description: 'Blend culinary, industrial, and cosmological volume units with effortless precision.',
+          blueprints: `
+cubic meter|Cubic Meter|m^3|1|siFull|cubic metre|space
+liter|Liter|L|0.001|siFull|litre|concat
+us liquid gallon|US Liquid Gallon|gal|0.003785411784|siFull|gallon|space
+fluid dram|Fluid Dram|fl dr|3.6966911953125e-6|siFull|dram|space
+oil barrel|Oil Barrel|bbl|0.158987294928|siFull|bbl|space
+planck volume|Planck Volume|vP|4.2217e-105|siFull|planck volume|space
+`
+        },
+        {
+          id: 'mass',
+          label: 'Mass & Weight',
+          chip: 'Matter',
+          description: 'Traverse laboratory samples, precious materials, and astrophysical masses seamlessly.',
+          blueprints: `
+gram|Gram|g|1|siFull|gramme|concat
+pound mass|Pound Mass|lb|453.59237|siFull|pound|space
+ounce mass|Ounce Mass|oz|28.349523125|siFull|ounce|space
+metric ton|Metric Ton|t|1000000|siFull|tonne|space
+carat|Carat|ct|0.2|siFull|metric carat|concat
+planck mass|Planck Mass|mP|2.176434e-5|siFull|planck mass|space
+`
+        },
+        {
+          id: 'time',
+          label: 'Time & Duration',
+          chip: 'Temporal',
+          description: 'From fleeting quantum instants to geological epochs, synchronize every duration.',
+          blueprints: `
+second|Second|s|1|siFull|sec|concat
+minute|Minute|min|60|siFull|-|concat
+hour|Hour|h|3600|siFull|hr|concat
+day|Day|d|86400|siFull|-|space
+sidereal year|Sidereal Year|yr_sid|31558149.54|siFull|sidereal year|space
+planck time|Planck Time|tP|5.391247e-44|siFull|planck time|space
+`
+        },
+        {
+          id: 'energy',
+          label: 'Energy & Work',
+          chip: 'Dynamics',
+          description: 'Cross mechanical, chemical, and cosmological energy systems without second guessing.',
+          blueprints: `
+joule|Joule|J|1|siFull|-|concat
+calorie|Calorie (Thermochemical)|cal|4.184|siFull|calorie|concat
+watt hour|Watt Hour|Wh|3600|siFull|watt-hour|space
+electronvolt|Electronvolt|eV|1.602176634e-19|siFull|electron volt|concat
+british thermal unit|British Thermal Unit|BTU|1055.05585262|siFull|btu|space
+planck energy|Planck Energy|EP|1.9561e9|siFull|planck energy|space
+`
+        },
+        {
+          id: 'power',
+          label: 'Power & Flux',
+          chip: 'Output',
+          description: 'Balance engines, reactors, and cosmic luminosities with adaptive scaling factors.',
+          blueprints: `
+watt|Watt|W|1|siFull|-|concat
+horsepower|Horsepower (Mechanical)|hp|745.69987158227|siFull|horsepower|concat
+british thermal unit per hour|British Thermal Unit Per Hour|BTU/h|0.29307107|siFull|btu per hour|space
+erg per second|Erg Per Second|erg/s|1e-7|siFull|ergs|space
+solar luminosity|Solar Luminosity|Lsol|3.828e26|siFull|sun luminosity|space
+planck power|Planck Power|PP|3.62831e52|siFull|planck power|space
+`
+        },
+        {
+          id: 'pressure',
+          label: 'Pressure & Stress',
+          chip: 'Statics',
+          description: 'Integrate atmospheric, hydraulic, and quantum pressure references in one lattice.',
+          blueprints: `
+pascal|Pascal|Pa|1|siFull|-|concat
+bar|Bar|bar|100000|siFull|-|concat
+standard atmosphere|Standard Atmosphere|atm|101325|siFull|atmosphere|space
+torr|Torr|Torr|133.322368421|siFull|mmhg|concat
+pound per square inch|Pound Per Square Inch|psi|6894.757293168|siFull|psi|space
+planck pressure|Planck Pressure|pP|4.6331e113|siFull|planck pressure|space
+`
+        },
+        {
+          id: 'speed',
+          label: 'Speed & Velocity',
+          chip: 'Kinetics',
+          description: 'Compare flows, transport, and relativistic velocities with precision scaling.',
+          blueprints: `
+meter per second|Meter Per Second|m/s|1|siFull|mps|concat
+meter per hour|Meter Per Hour|m/h|0.0002777777777777778|siFull|-|concat
+mile per hour|Mile Per Hour|mi/h|0.44704|siFull|mph|space
+knot|Knot|kn|0.514444444444|siFull|kt|concat
+speed of light|Speed Of Light|c|299792458|siFull|lightspeed|space
+mach sea level|Mach (Sea Level)|Ma|340.29|siFull|mach|concat
+`
+        },
+        {
+          id: 'frequency',
+          label: 'Frequency & Oscillation',
+          chip: 'Periodic',
+          description: 'Navigate signal processing, orbital mechanics, and nuclear decay rates together.',
+          blueprints: `
+hertz|Hertz|Hz|1|siFull|-|concat
+revolution per minute|Revolution Per Minute|rpm|0.016666666666666666|siFull|rpm|space
+becquerel|Becquerel|Bq|1|siFull|bq|concat
+radian per second|Radian Per Second|rad/s|0.15915494309189535|siFull|angular frequency|space
+cycle per day|Cycle Per Day|c/d|1.1574074074074073e-5|siFull|cpd|space
+planck frequency|Planck Frequency|fP|1.85487e43|siFull|planck frequency|space
+`
+        },
+        {
+          id: 'storage',
+          label: 'Digital Storage',
+          chip: 'Binary',
+          description: 'Scale from single bits to exascale archives, mixing decimal and binary conventions effortlessly.',
+          blueprints: `
+byte|Byte|B|1|siFull+binaryPower|octet|concat
+bit|Bit|b|0.125|siFull+binaryPower|binary digit|concat
+nibble|Nibble|nib|0.5|siFull+binaryPower|nybble|concat
+word16|Word (16-bit)|w16|2|siFull+binaryPower|word|concat
+word32|Double Word (32-bit)|dw32|4|siFull+binaryPower|double word|concat
+word64|Quad Word (64-bit)|qw64|8|siFull+binaryPower|quad word|concat
+`
+        },
+        {
+          id: 'throughput',
+          label: 'Data Throughput',
+          chip: 'Networks',
+          description: 'Overlay telecom, storage, and physics-grade transfer rates to stress-test pipelines.',
+          blueprints: `
+bit per second|Bit Per Second|bps|1|siFull+binaryPower|bit/s|concat
+byte per second|Byte Per Second|Bps|8|siFull+binaryPower|B/s|concat
+baud|Baud|Bd|1|siFull+binaryPower|baud|concat
+packet per second|Packet Per Second (Ethernet MTU)|pps|12000|siFull|packets/s|space
+sample per second|Sample Per Second (16-bit Stereo)|sps16|32|siFull|samples/s|space
+planck bandwidth|Planck Bandwidth|bP|1.85487e43|siFull|planck bandwidth|space
+`
+        },
+        {
+          id: 'force',
+          label: 'Force & Load',
+          chip: 'Mechanics',
+          description: 'Resolve forces from nanoscale interactions to astrophysical momentum exchanges.',
+          blueprints: `
+newton|Newton|N|1|siFull|-|concat
+dyne|Dyne|dyn|1e-5|siFull|-|concat
+pound force|Pound Force|lbf|4.4482216152605|siFull|pound-force|space
+kilogram force|Kilogram Force|kgf|9.80665|siFull|kilopond|space
+planck force|Planck Force|FP|1.21027e44|siFull|planck force|space
+poundal|Poundal|pdl|0.138255|siFull|poundal|concat
+`
+        },
+        {
+          id: 'charge',
+          label: 'Electric Charge',
+          chip: 'Electrodynamics',
+          description: 'Unify particle physics, electrochemistry, and power engineering charge units.',
+          blueprints: `
+coulomb|Coulomb|C|1|siFull|-|concat
+ampere hour|Ampere Hour|Ah|3600|siFull|amp hour|hyphen
+elementary charge|Elementary Charge|e|1.602176634e-19|siFull|electron charge|space
+faraday constant|Faraday Constant|F|96485.33212|siFull|faraday|space
+statcoulomb|Statcoulomb|statC|3.33564e-10|siFull|esu|concat
+planck charge|Planck Charge|qP|1.875545956e-18|siFull|planck charge|space
+`
+        }
+      ];
+      const rawCategories = categorySpecs.map(spec => ({
+        ...spec,
+        blueprints: spec.blueprints.trim().split(/\n+/).map(line => line.trim()).filter(Boolean).map(line => {
+          const [baseName, displayName, symbol, factorStr, prefixKeys, aliasChunk, joiner] = line.split('|');
+          return {
+            baseName,
+            displayName,
+            symbol,
+            factor: Number(factorStr),
+            prefixFamilies: prefixKeys.split('+'),
+            aliases: aliasChunk === '-' ? [] : aliasChunk.split(',').map(token => token.trim()).filter(Boolean),
+            joiner: joiner || 'space'
+          };
+        })
+      }));
+
+      const { categories, unitIndex, unitsById, totals } = buildCatalog(rawCategories);
+      const categoryMap = new Map(categories.map(cat => [cat.id, cat]));
+      const selectionMemory = new Map();
+      let lastConversion = null;
+
+      const categorySelect = document.getElementById('category-select');
+      const fromSelect = document.getElementById('from-select');
+      const toSelect = document.getElementById('to-select');
+      const inputValue = document.getElementById('input-value');
+      const convertButton = document.getElementById('convert-button');
+      const reverseButton = document.getElementById('reverse-button');
+      const resultOutput = document.getElementById('result-output');
+      const categoryGrid = document.getElementById('category-grid');
+      const searchInput = document.getElementById('search-input');
+      const searchList = document.getElementById('search-list');
+      const searchCount = document.getElementById('search-count');
+      const statTotalUnits = document.getElementById('stat-total-units');
+      const statTotalConversions = document.getElementById('stat-total-conversions');
+      const statDomains = document.getElementById('stat-domains');
+
+      populateCategorySelect();
+      updateCategoryGrid();
+      updateStats();
+
+      if (categories.length) {
+        categorySelect.value = categories[0].id;
+        updateUnitsForCategory(categories[0].id);
+      }
+
+      convertButton.addEventListener('click', convert);
+      reverseButton.addEventListener('click', reverseConvert);
+      inputValue.addEventListener('input', convert);
+      fromSelect.addEventListener('change', convert);
+      toSelect.addEventListener('change', convert);
+      categorySelect.addEventListener('change', () => {
+        updateUnitsForCategory(categorySelect.value);
+      });
+      updateReverseState();
+      searchInput.addEventListener('input', () => runSearch(searchInput.value));
+      searchInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          const firstItem = searchList.querySelector('.search-item');
+          if (firstItem) {
+            firstItem.click();
+          }
+        }
+      });
+      searchList.addEventListener('click', event => {
+        const target = event.target.closest('.search-item');
+        if (!target) {
+          return;
+        }
+        const unit = unitsById.get(target.dataset.unitId);
+        if (!unit) {
+          return;
+        }
+        if (categorySelect.value !== unit.categoryId) {
+          categorySelect.value = unit.categoryId;
+          updateUnitsForCategory(unit.categoryId);
+        }
+        fromSelect.value = unit.id;
+        if (toSelect.value === fromSelect.value) {
+          const alt = getAlternateUnit(unit.categoryId, unit.id);
+          if (alt) {
+            toSelect.value = alt.id;
+          }
+        }
+        persistSelection();
+        convert();
+        fromSelect.focus();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === '/' && !isTypingInField(event.target)) {
+          event.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      });
+      function populateCategorySelect() {
+        categorySelect.innerHTML = '';
+        categories.forEach(category => {
+          const option = document.createElement('option');
+          option.value = category.id;
+          option.textContent = `${category.label} (${category.units.length})`;
+          categorySelect.appendChild(option);
+        });
+      }
+
+      function updateUnitsForCategory(categoryId) {
+        const category = categoryMap.get(categoryId);
+        if (!category) {
+          return;
+        }
+        const memory = selectionMemory.get(categoryId) || {};
+        populateSelect(fromSelect, category.units, memory.fromId, false);
+        populateSelect(toSelect, category.units, memory.toId, true);
+        if (fromSelect.value === toSelect.value && toSelect.options.length > 1) {
+          toSelect.selectedIndex = 1;
+        }
+        persistSelection();
+        convert();
+        runSearch(searchInput.value);
+      }
+
+      function populateSelect(select, units, preferredId, preferAlternate) {
+        select.innerHTML = '';
+        units.forEach(unit => {
+          const option = document.createElement('option');
+          option.value = unit.id;
+          option.textContent = `${unit.name} (${unit.symbol})`;
+          select.appendChild(option);
+        });
+        if (preferredId && units.some(unit => unit.id === preferredId)) {
+          select.value = preferredId;
+        } else if (preferAlternate && select.options.length > 1) {
+          select.selectedIndex = 1;
+        } else if (select.options.length) {
+          select.selectedIndex = 0;
+        }
+      }
+
+      function updateCategoryGrid() {
+        categoryGrid.innerHTML = '';
+        categories.forEach(category => {
+          const card = document.createElement('div');
+          card.className = 'category-card';
+
+          const meta = document.createElement('div');
+          meta.className = 'category-meta';
+          meta.innerHTML = `<span>${category.units.length} units</span><span>${category.conversionCount.toLocaleString()} paths</span>`;
+
+          const chip = document.createElement('div');
+          chip.className = 'category-chip';
+          chip.textContent = category.chip || 'Domain';
+
+          const title = document.createElement('strong');
+          title.style.fontSize = '1.2rem';
+          title.textContent = category.label;
+
+          const blurb = document.createElement('p');
+          blurb.style.margin = '0';
+          blurb.style.color = 'var(--text-2)';
+          blurb.style.lineHeight = '1.6';
+          blurb.textContent = category.description;
+
+          const unitWrap = document.createElement('div');
+          unitWrap.className = 'category-units';
+          category.units.slice(0, 8).forEach(unit => {
+            const pill = document.createElement('span');
+            pill.textContent = unit.symbol;
+            unitWrap.appendChild(pill);
+          });
+
+          card.appendChild(meta);
+          card.appendChild(chip);
+          card.appendChild(title);
+          card.appendChild(blurb);
+          card.appendChild(unitWrap);
+
+          categoryGrid.appendChild(card);
+        });
+      }
+
+      function updateStats() {
+        statTotalUnits.textContent = totals.totalUnits.toLocaleString();
+        statTotalConversions.textContent = totals.totalConversions.toLocaleString();
+        statDomains.textContent = totals.domainCount.toString();
+      }
+      function convert() {
+        const rawInput = inputValue.value;
+        const value = parseFloat(rawInput);
+        const fromUnit = unitsById.get(fromSelect.value);
+        const toUnit = unitsById.get(toSelect.value);
+
+        if (!fromUnit || !toUnit) {
+          resultOutput.textContent = 'Select two units';
+          lastConversion = null;
+          updateReverseState();
+          return;
+        }
+
+        if (rawInput === '' || Number.isNaN(value)) {
+          resultOutput.textContent = 'Enter a number to convert';
+          lastConversion = null;
+          updateReverseState();
+          return;
+        }
+
+        const baseValue = value * fromUnit.factor;
+        const converted = baseValue / toUnit.factor;
+        if (!Number.isFinite(converted)) {
+          resultOutput.textContent = 'Result is not finite';
+          lastConversion = null;
+          updateReverseState();
+          return;
+        }
+        const left = `${formatValue(value)} ${fromUnit.symbol}`;
+        const right = `${formatValue(converted)} ${toUnit.symbol}`;
+        resultOutput.textContent = `${left} = ${right}`;
+        lastConversion = {
+          inputValue: value,
+          baseValue,
+          convertedValue: converted,
+          fromUnitId: fromUnit.id,
+          toUnitId: toUnit.id
+        };
+        persistSelection();
+        updateReverseState();
+      }
+      function reverseConvert() {
+        if (!lastConversion) {
+          resultOutput.textContent = 'Run a conversion first';
+          return;
+        }
+
+        const snapshot = { ...lastConversion };
+        const toUnit = unitsById.get(snapshot.toUnitId);
+        const fromUnit = unitsById.get(snapshot.fromUnitId);
+        if (!toUnit || !fromUnit) {
+          resultOutput.textContent = 'Reverse unavailable for these units';
+          lastConversion = null;
+          updateReverseState();
+          return;
+        }
+
+        const targetCategoryId = toUnit.categoryId;
+        if (categorySelect.value !== targetCategoryId) {
+          categorySelect.value = targetCategoryId;
+          updateUnitsForCategory(targetCategoryId);
+        }
+
+        fromSelect.value = snapshot.toUnitId;
+        toSelect.value = snapshot.fromUnitId;
+        const prepared = formatForInput(snapshot.convertedValue);
+        if (!prepared) {
+          resultOutput.textContent = 'Reverse unavailable for infinite result';
+          lastConversion = null;
+          updateReverseState();
+          return;
+        }
+
+        inputValue.value = prepared;
+        persistSelection();
+        convert();
+      }
+
+      function updateReverseState() {
+        reverseButton.disabled = !lastConversion;
+      }
+
+      function formatForInput(value) {
+        if (!Number.isFinite(value)) {
+          return '';
+        }
+        const abs = Math.abs(value);
+        if (abs === 0) {
+          return '0';
+        }
+        if (abs >= 1e9 || abs < 1e-6) {
+          return value.toExponential(10);
+        }
+        return String(parseFloat(value.toPrecision(12)));
+      }
+      function runSearch(rawQuery) {
+        const trimmed = (rawQuery || '').trim();
+        const isGlobal = trimmed.startsWith('*');
+        const query = isGlobal ? trimmed.slice(1).trim() : trimmed;
+        const activeCategory = categoryMap.get(categorySelect.value);
+        const scope = isGlobal ? unitIndex : (activeCategory ? activeCategory.units : unitIndex);
+        if (!query) {
+          const highlight = scope.slice(0, 12);
+          searchCount.textContent = `${highlight.length} highlighted${isGlobal ? ' (global)' : ''}`;
+          renderSearchList(highlight, false);
+          return;
+        }
+        const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+        if (!terms.length) {
+          searchCount.textContent = '0 results';
+          renderSearchList([], true, query);
+          return;
+        }
+        const matches = [];
+        scope.forEach(unit => {
+          const score = computeMatchScore(unit, terms);
+          if (score > 0) {
+            matches.push({ unit, score });
+          }
+        });
+        matches.sort((a, b) => {
+          if (b.score !== a.score) {
+            return b.score - a.score;
+          }
+          return a.unit.name.localeCompare(b.unit.name);
+        });
+        searchCount.textContent = `${matches.length} results${isGlobal ? ' (global)' : ''}`;
+        renderSearchList(matches.slice(0, 40).map(entry => entry.unit), true, query);
+      }
+
+      function renderSearchList(units, isQuery, query) {
+        searchList.innerHTML = '';
+        if (!units.length) {
+          const empty = document.createElement('li');
+          empty.style.listStyle = 'none';
+          empty.style.color = 'var(--muted)';
+          empty.textContent = isQuery ? `No matches for "${query}". Tip: prefix with * for global search.` : 'Start typing to surface units instantly.';
+          searchList.appendChild(empty);
+          return;
+        }
+        units.forEach(unit => {
+          const category = categoryMap.get(unit.categoryId);
+          const refSymbol = category && category.referenceSymbol ? category.referenceSymbol : (category && category.blueprints[0] ? category.blueprints[0].symbol : '');
+          const item = document.createElement('li');
+          item.className = 'search-item';
+          item.dataset.unitId = unit.id;
+          item.innerHTML = `
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <strong>${unit.name}</strong>
+              <span>${unit.symbol} \u2022 ${unit.baseName}</span>
+            </div>
+            <div style="text-align:right; display:flex; flex-direction:column; gap:4px; align-items:flex-end;">
+              <span>${formatFactor(unit.factor)}</span>
+              <span style="color:var(--muted); font-size:0.85rem;">vs ${refSymbol || 'base'}</span>
+            </div>
+          `;
+          searchList.appendChild(item);
+        });
+      }
+      function computeMatchScore(unit, terms) {
+        const name = unit.name.toLowerCase();
+        const symbol = unit.symbol.toLowerCase();
+        let total = 0;
+        for (const term of terms) {
+          let best = 0;
+          if (name.includes(term)) {
+            best = Math.max(best, name.startsWith(term) ? 12 : 8);
+          }
+          if (symbol.includes(term)) {
+            best = Math.max(best, symbol.startsWith(term) ? 10 : 7);
+          }
+          for (const keyword of unit.keywords) {
+            if (keyword.includes(term)) {
+              best = Math.max(best, keyword === term ? 9 : 6);
+            }
+          }
+          if (best === 0) {
+            return 0;
+          }
+          total += best;
+        }
+        return total + (unit.prefixName ? 1 : 0);
+      }
+
+      function formatValue(value) {
+        if (!Number.isFinite(value)) {
+          return '\\u221e';
+        }
+        const abs = Math.abs(value);
+        if (abs === 0) {
+          return '0';
+        }
+        if (abs >= 1e6 || abs < 1e-4) {
+          return value.toExponential(4).replace(/e\+?/, 'e');
+        }
+        return new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(value);
+      }
+
+      function formatFactor(factor) {
+        if (!Number.isFinite(factor)) {
+          return '\\u00d7 \\u221e';
+        }
+        const abs = Math.abs(factor);
+        if (abs === 0) {
+          return '\\u00d7 0';
+        }
+        if (abs >= 1e6 || abs < 1e-4) {
+          return '\\u00d7 ' + factor.toExponential(2).replace(/e\+?/, 'e');
+        }
+        return '\\u00d7 ' + new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(factor);
+      }
+
+      function persistSelection() {
+        selectionMemory.set(categorySelect.value, { fromId: fromSelect.value, toId: toSelect.value });
+      }
+
+      function getAlternateUnit(categoryId, excludeId) {
+        const category = categoryMap.get(categoryId);
+        if (!category) {
+          return null;
+        }
+        return category.units.find(unit => unit.id !== excludeId) || null;
+      }
+
+      function isTypingInField(target) {
+        if (!target || !target.tagName) {
+          return false;
+        }
+        const tag = target.tagName.toLowerCase();
+        return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable;
+      }
+      function buildKeywords(category, blueprint, prefix, name, symbol) {
+        const keywords = new Set();
+        keywords.add(name.toLowerCase());
+        keywords.add(symbol.toLowerCase());
+        keywords.add(blueprint.baseName.toLowerCase());
+        keywords.add(blueprint.displayName.toLowerCase());
+        keywords.add(blueprint.symbol.toLowerCase());
+        (blueprint.aliases || []).forEach(alias => keywords.add(alias.toLowerCase()));
+        keywords.add(category.label.toLowerCase());
+        if (prefix) {
+          keywords.add(prefix.name.toLowerCase());
+          keywords.add(prefix.symbol.toLowerCase());
+        }
+        return Array.from(keywords);
+      }
+
+      function composeName(prefixName, blueprint) {
+        if (!prefixName) {
+          return blueprint.displayName;
+        }
+        const base = blueprint.baseName;
+        switch (blueprint.joiner) {
+          case 'concat':
+            return toTitleCase(prefixName + base.replace(/^\s+/, ''));
+          case 'hyphen':
+            return toTitleCase(`${prefixName}-${base}`);
+          default:
+            return toTitleCase(`${prefixName} ${base}`);
+        }
+      }
+
+      function composeSymbol(prefixSymbol, blueprint) {
+        if (!prefixSymbol) {
+          return blueprint.symbol;
+        }
+        const symbol = blueprint.symbol;
+        if (symbol.includes('/')) {
+          const parts = symbol.split('/');
+          const numerator = parts.shift();
+          return prefixSymbol + numerator + '/' + parts.join('/');
+        }
+        if (symbol.includes(' ')) {
+          return prefixSymbol + symbol.replace(/\s+/g, '');
+        }
+        return prefixSymbol + symbol;
+      }
+
+      function toTitleCase(str) {
+        const lower = str.toLowerCase();
+        return lower
+          .replace(/\b([a-z])/g, (_, ch) => ch.toUpperCase())
+          .replace(/-([a-z])/g, (_, ch) => '-' + ch.toUpperCase());
+      }
+
+      function buildCatalog(defs) {
+        const categories = [];
+        const unitIndex = [];
+        const unitsById = new Map();
+        let totalUnits = 0;
+        let totalConversions = 0;
+
+        defs.forEach(def => {
+          const unitMap = new Map();
+          const uniqueFamilies = blueprint => Array.from(new Set(blueprint.prefixFamilies || []));
+          def.blueprints.forEach(blueprint => {
+            const baseUnit = createUnit(def, blueprint, null);
+            addUnit(unitMap, baseUnit);
+            uniqueFamilies(blueprint).forEach(key => {
+              const family = prefixFamilies[key] || [];
+              family.forEach(prefix => {
+                const unit = createUnit(def, blueprint, prefix);
+                addUnit(unitMap, unit);
+              });
+            });
+          });
+          const units = Array.from(unitMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+          const conversions = units.length * (units.length - 1);
+          const category = {
+            ...def,
+            units,
+            conversionCount: conversions,
+            referenceName: def.blueprints[0] ? def.blueprints[0].displayName : '',
+            referenceSymbol: def.blueprints[0] ? def.blueprints[0].symbol : ''
+          };
+          categories.push(category);
+          totalUnits += units.length;
+          totalConversions += conversions;
+          units.forEach(unit => {
+            unitIndex.push(unit);
+            unitsById.set(unit.id, unit);
+          });
+        });
+
+        return {
+          categories,
+          unitIndex,
+          unitsById,
+          totals: {
+            totalUnits,
+            totalConversions,
+            domainCount: categories.length
+          }
+        };
+      }
+
+      function createUnit(category, blueprint, prefix) {
+        const name = composeName(prefix ? prefix.name : '', blueprint);
+        const symbol = composeSymbol(prefix ? prefix.symbol : '', blueprint);
+        const factor = blueprint.factor * (prefix ? prefix.factor : 1);
+        const keywords = buildKeywords(category, blueprint, prefix, name, symbol);
+        const id = [
+          category.id,
+          prefix ? prefix.symbol : 'base',
+          blueprint.baseName.replace(/\s+/g, '-')
+        ].join('|').toLowerCase();
+        return {
+          id,
+          categoryId: category.id,
+          categoryLabel: category.label,
+          name,
+          symbol,
+          factor,
+          baseName: blueprint.displayName,
+          baseSymbol: blueprint.symbol,
+          prefixName: prefix ? prefix.name : '',
+          prefixSymbol: prefix ? prefix.symbol : '',
+          keywords,
+          aliases: blueprint.aliases || []
+        };
+      }
+
+      function addUnit(map, unit) {
+        if (!map.has(unit.id)) {
+          map.set(unit.id, unit);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
